@@ -1,0 +1,12 @@
+step,n,excluded
+Patients in extract (any diabetes code),24000,NA
+Type 2 diabetes,23104,896
+CKD confirmed at any time,11131,11973
+CKD first confirmed 1394-1397 (2015-2019),5692,5439
+Diabetes coded on or before index,5670,22
+Sex and date of birth recorded,5657,13
+Aged 18+ at index,5653,4
+No dialysis/transplant before index,5557,96
+Baseline eGFR available,5547,10
+Baseline eGFR >= 15,5523,24
+Alive and under follow-up after index,5523,0
