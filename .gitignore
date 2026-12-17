@@ -1,0 +1,10 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# patient-level data and results from it never go in the repo
+data/
+output/
+*.rds
+*.csv.gz
