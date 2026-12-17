@@ -270,4 +270,4 @@ patchwork 1.2.0 and lme4 1.1-35; patchwork needs to be 1.2 or newer.
 
 ## Author
 
-Somayeh Ghasemi
+Safiye Ghasemi
