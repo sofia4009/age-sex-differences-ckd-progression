@@ -6,9 +6,9 @@ progression, with death before progression treated as a competing event.
 
 > **Data availability.** The hospital data used in this project are not publicly available and
 > are not part of this repository. What is here is part of my implementation: the pipeline that
-> builds the cohort from the hospital exports, and the analysis. The figures and tables under
-> [Example output](#example-output) were produced by running this code on a simulated extract with
-> the same files and columns, to show what the pipeline produces. **They are not study results.**
+> builds the cohort from the hospital exports, and the analysis. The output shown under
+> [Output from a test run](#output-from-a-test-run) comes from a synthetic extract in the same
+> format and is not a study result.
 
 ## Background and research question
 
@@ -37,14 +37,24 @@ hospital exports (HIS, LIS, death registry)
 ## Repository structure
 
 ```
-R/
-  functions.R          Jalali date conversion, CKD-EPI 2021, "sustained" run finder, absolute risk
-  01_build_cohort.R    cohort creation pipeline  -> data/derived/, output/tables/cohort_flow.csv
-  02_analysis.R        analysis                  -> output/tables/, output/figures/
-tests/
-  check_cs_risk.R      checks cs_risk() against riskRegression::predictRisk()
-example_output/        figures and tables from the simulated run shown below
-run_all.R              runs both scripts in order
+ckd-t2d-iran/
+├── R/
+│   ├── functions.R            # Jalali dates, CKD-EPI 2021, "sustained" run finder, absolute risk
+│   ├── 01_build_cohort.R      # cohort creation -> data/derived/, output/tables/cohort_flow.csv
+│   └── 02_analysis.R          # analysis -> output/tables/, output/figures/
+├── tests/
+│   └── check_cs_risk.R        # checks cs_risk() against riskRegression::predictRisk()
+├── example_output/
+│   ├── figures/               # figures from the test run
+│   └── tables/                # tables from the test run
+├── data/                      # not on GitHub (.gitignore)
+│   ├── raw/                   # the five hospital CSV extracts go here
+│   └── derived/               # cohort.rds, egfr_long.rds
+├── output/                    # not on GitHub (.gitignore)
+├── run_all.R                  # runs both scripts in order
+├── ckd-t2d-iran.Rproj
+├── .gitignore
+└── README.md
 ```
 
 `data/` and `output/` are in `.gitignore`, so patient data and results from the real extract can't
@@ -55,13 +65,37 @@ end up on GitHub by accident.
 One CSV per source, all hospitals stacked, placed in `data/raw/`. Dates are Solar Hijri (Jalali)
 strings such as `1396/04/18`. Patient IDs are unique across hospitals.
 
-| File | Source | Columns |
-|---|---|---|
-| `hospital_sites.csv` | study team | `hospital_id`, `city`, `extract_end` |
-| `his_patients.csv` | hospital information system | `patient_id`, `hospital_id`, `sex`, `birth_date` |
-| `his_diagnoses_icd10.csv` | hospital information system | `patient_id`, `hospital_id`, `dx_date`, `icd10` |
-| `lis_lab_results.csv` | laboratory information system | `patient_id`, `hospital_id`, `sample_date`, `test_name`, `result`, `unit` |
-| `civil_registry_deaths.csv` | civil registry linkage | `patient_id`, `death_date` |
+| File | Source | One row per |
+|:--|:--|:--|
+| `hospital_sites.csv` | Study team | Hospital |
+| `his_patients.csv` | Hospital information system | Patient |
+| `his_diagnoses_icd10.csv` | Hospital information system | Coded diagnosis |
+| `lis_lab_results.csv` | Laboratory information system | Lab result |
+| `civil_registry_deaths.csv` | Civil registry linkage | Death |
+
+Columns in each file:
+
+| File | Column | Content |
+|:--|:--|:--|
+| `hospital_sites.csv` | `hospital_id` | Hospital code |
+| | `city` | City |
+| | `extract_end` | Last date covered by the extract |
+| `his_patients.csv` | `patient_id` | Patient ID |
+| | `hospital_id` | Hospital code |
+| | `sex` | Sex |
+| | `birth_date` | Date of birth (Jalali) |
+| `his_diagnoses_icd10.csv` | `patient_id` | Patient ID |
+| | `hospital_id` | Hospital code |
+| | `dx_date` | Diagnosis date (Jalali) |
+| | `icd10` | ICD-10 code |
+| `lis_lab_results.csv` | `patient_id` | Patient ID |
+| | `hospital_id` | Hospital code |
+| | `sample_date` | Sample date (Jalali) |
+| | `test_name` | Test name (creatinine, UACR, HbA1c) |
+| | `result` | Result, as text |
+| | `unit` | Unit |
+| `civil_registry_deaths.csv` | `patient_id` | Patient ID |
+| | `death_date` | Date of death (Jalali) |
 
 `extract_end` is the last date covered by that hospital's extract and is used for censoring.
 Lab results are read as text, because exports contain values such as `<3` or `hemolysed`.
@@ -115,69 +149,16 @@ I wrote `cs_risk()` (in `R/functions.R`) for the absolute risks because the pack
 too slow to run 200 times inside the bootstrap. `tests/check_cs_risk.R` checks that it gives the same
 numbers as `riskRegression::predictRisk()`.
 
-## Example output
+## Output from a test run
 
-*Everything in this section comes from a simulated extract with the same layout as the hospital
-files. Hospital codes, cities, patients and all numbers are made up. The simulation was loosely tuned
-so that a few broad features fall within published ranges: eGFR declining by roughly 1–3 mL/min/1.73 m²
-a year and a little faster in men ([SURDIAGENE](https://pubmed.ncbi.nlm.nih.gov/24773061/)), men having
-higher risks of progression and of death ([CRIC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6317604/)),
-and mortality of about 3–4% a year. No particular age pattern in the sex difference was built in.
-These numbers illustrate the pipeline and should not be read as findings.*
-
-### Figures
+*Produced by running the pipeline on a synthetic extract in the same format as the hospital files,
+since the hospital data cannot be shared. The numbers show what the code outputs; they are not study
+results.*
 
 ![3-year risk of progression and of death before progression by age and sex, and the women minus men difference](example_output/figures/fig1_risk_by_age_and_sex.png)
 
-<p>
-<img src="example_output/figures/fig2_egfr_slopes.png" width="48%" alt="Annual eGFR change by age and sex">
-<img src="example_output/figures/figS1_hospitals.png" width="48%" alt="Hazard ratio for progression, women vs men, by hospital">
-</p>
-
-### Cohort flow
-
-| Step | Patients | Excluded |
-|---|---|---|
-| Patients in extract (any diabetes code) | 24,000 |  |
-| Type 2 diabetes | 23,092 | 908 |
-| CKD confirmed at any time | 10,338 | 12,754 |
-| CKD first confirmed 1394-1397 (2015-2019) | 5,352 | 4,986 |
-| Diabetes coded on or before index | 5,334 | 18 |
-| Sex and date of birth recorded | 5,326 | 8 |
-| Aged 18+ at index | 5,323 | 3 |
-| No dialysis/transplant before index | 5,225 | 98 |
-| Baseline eGFR available | 5,214 | 11 |
-| Baseline eGFR >= 15 | 5,181 | 33 |
-| Alive and under follow-up after index | 5,181 | 0 |
-
-### Baseline characteristics
-
-Median (IQR) or n (%). Full table: [`table1_baseline_by_sex.csv`](example_output/tables/table1_baseline_by_sex.csv).
-
-|   | All | Women | Men |
-|---|---|---|---|
-| N | 5181 | 2712 | 2469 |
-| Age, years | 62.1 (55.3-69.1) | 62.2 (55.5-69.2) | 62.1 (55.3-69.0) |
-| Baseline eGFR, mL/min/1.73m2 | 54.3 (45.1-65.5) | 54.6 (45.5-66.4) | 53.9 (44.7-63.9) |
-| eGFR category: G2 | 1126 (21.7) | 596 (22.0) | 530 (21.5) |
-| eGFR category: G3a | 2338 (45.1) | 1225 (45.2) | 1113 (45.1) |
-| eGFR category: G3b | 1055 (20.4) | 522 (19.2) | 533 (21.6) |
-| eGFR category: G4 | 233 (4.5) | 131 (4.8) | 102 (4.1) |
-| Albuminuria: A2 | 2377 (45.9) | 1257 (46.3) | 1120 (45.4) |
-| Albuminuria: A3 | 329 (6.4) | 183 (6.7) | 146 (5.9) |
-| Albuminuria: Not measured | 1186 (22.9) | 622 (22.9) | 564 (22.8) |
-| HbA1c, % | 8.0 (7.0-9.0) | 8.0 (7.0-9.0) | 8.1 (7.0-9.1) |
-| Hypertension | 3101 (59.9) | 1645 (60.7) | 1456 (59.0) |
-| Cardiovascular disease | 1272 (24.6) | 596 (22.0) | 676 (27.4) |
-| CKD first confirmed by eGFR (not albuminuria) | 3520 (67.9) | 1821 (67.1) | 1699 (68.8) |
-| Ever had an N18 (CKD) code | 1645 (31.8) | 832 (30.7) | 813 (32.9) |
-| By 3 years: progression | 296 (5.7) | 127 (4.7) | 169 (6.8) |
-| By 3 years: death | 587 (11.3) | 261 (9.6) | 326 (13.2) |
-
-### 3-year risk of progression by age
-
-Standardised to the hospital mix, % (95% bootstrap CI), death as a competing event. The last column
-shows the women − men difference when deaths are simply censored.
+3-year risk of progression, % (95% bootstrap CI), standardised to the hospital mix, with death as a
+competing event:
 
 | Age | Women | Men | Women − men | Women − men, deaths censored |
 |---|---|---|---|---|
@@ -186,47 +167,9 @@ shows the women − men difference when deaths are simply censored.
 | 65 | 5.2 (4.1 to 6.5) | 6.4 (5.1 to 7.8) | -1.2 (-3.0 to 0.9) | -1.5 (-3.3 to 0.8) |
 | 75 | 5.8 (4.1 to 7.2) | 6.9 (5.2 to 8.3) | -1.1 (-3.5 to 0.7) | -1.6 (-4.6 to 0.6) |
 
-Age at which the gap is largest (the wide bootstrap interval means the data do not pin down a peak):
-
-| Method | Age | Gap (percentage points) | Bootstrap interval for that age |
-|---|---|---|---|
-| Death as a competing event (Aalen–Johansen) | 41 | -5 | 41 to 82 |
-| Deaths censored (1 − Kaplan–Meier) | 41 | -5.1 | 41 to 82 |
-
-### Hazard ratios, women vs men
-
-Cause-specific Cox models with a sex × age interaction (p = 0.22 for progression, 0.6 for death).
-
-| Age | Progression HR (95% CI) | Death HR (95% CI) |
-|---|---|---|
-| 45 | 0.38 (0.21 to 0.70) | 0.74 (0.33 to 1.67) |
-| 55 | 0.57 (0.39 to 0.84) | 0.56 (0.39 to 0.80) |
-| 65 | 0.78 (0.57 to 1.07) | 0.65 (0.53 to 0.81) |
-| 75 | 0.80 (0.54 to 1.17) | 0.75 (0.60 to 0.95) |
-
-### eGFR slopes
-
-Annual change in eGFR, mL/min/1.73 m² per year (95% CI), from the mixed model.
-
-| Age | Women | Men |
-|---|---|---|
-| 45 | -1.60 (-1.96 to -1.25) | -2.98 (-3.36 to -2.59) |
-| 55 | -1.67 (-1.94 to -1.41) | -2.66 (-2.94 to -2.38) |
-| 65 | -1.47 (-1.71 to -1.24) | -2.36 (-2.61 to -2.11) |
-| 75 | -1.12 (-1.42 to -0.82) | -2.28 (-2.61 to -1.95) |
-
-### Sensitivity analyses
-
-3-year risk of progression at age 55, %.
-
-| Analysis | Women | Men | Gap | Age of largest gap |
-|---|---|---|---|---|
-| Main analysis | 4.1 | 6.9 | -2.8 | 41 |
-| 57% eGFR decline | 1.2 | 3.1 | -1.9 | 51 |
-| Censored 1 year after last creatinine | 4.7 | 7.5 | -2.8 | 41 |
-| Fine–Gray model | 4.1 | 6.9 | -2.8 | 41 |
-
-All tables are in [`example_output/tables/`](example_output/tables/).
+The other figures (eGFR slopes, hospital-level hazard ratios) and tables (cohort flow, baseline
+characteristics, hazard ratios, sensitivity analyses) are in
+[`example_output/`](example_output/).
 
 ## Running the code
 
