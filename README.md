@@ -62,16 +62,19 @@ end up on GitHub by accident.
 
 ## Input data
 
-One CSV per source, all hospitals stacked, placed in data/raw/. Dates are Solar Hijri (Jalali) strings such as 1396/04/18. Patient IDs are unique across hospitals.
+One CSV per source, all hospitals stacked, placed in `data/raw/`. Dates are Solar Hijri (Jalali)
+strings such as `1396/04/18`. Patient IDs are unique across hospitals.
 
-File	Source	Columns
-hospital_sites.csv	Study team	hospital_id, city, extract_end
-his_patients.csv	Hospital information system	patient_id, hospital_id, sex, birth_date
-his_diagnoses_icd10.csv	Hospital information system	patient_id, hospital_id, dx_date, icd10
-lis_lab_results.csv	Laboratory information system	patient_id, hospital_id, sample_date, test_name, result, unit
-civil_registry_deaths.csv	Civil registry linkage	patient_id, death_date
+| File | Source | Columns |
+|:--|:--|:--|
+| `hospital_sites.csv` | Study team | `hospital_id`, `city`, `extract_end` |
+| `his_patients.csv` | Hospital information system | `patient_id`, `hospital_id`, `sex`, `birth_date` |
+| `his_diagnoses_icd10.csv` | Hospital information system | `patient_id`, `hospital_id`, `dx_date`, `icd10` |
+| `lis_lab_results.csv` | Laboratory information system | `patient_id`, `hospital_id`, `sample_date`, `test_name`, `result`, `unit` |
+| `civil_registry_deaths.csv` | Civil registry linkage | `patient_id`, `death_date` |
 
-extract_end is the last date covered by that hospital's extract and is used for censoring. Lab results are read as text, because exports contain values such as <3 or hemolysed.
+`extract_end` is the last date covered by that hospital's extract and is used for censoring.
+Lab results are read as text, because exports contain values such as `<3` or `hemolysed`.
 
 ## Cohort definition (`01_build_cohort.R`)
 
