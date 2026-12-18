@@ -1,17 +1,17 @@
 analysis,age,women,men,gap,age_largest_gap
-Main analysis,45,6.9,11.9,-4.9,55
-Main analysis,55,7.2,16.5,-9.3,55
-Main analysis,65,9.3,14.3,-5.1,55
-Main analysis,75,10.0,12.1,-2.0,55
-57% eGFR decline,45,2.3,5.4,-3.1,53
-57% eGFR decline,55,2.7,7.1,-4.4,53
-57% eGFR decline,65,4.7,6.1,-1.5,53
-57% eGFR decline,75,6.4,6.2,0.2,53
-Censored 1 year after last creatinine,45,7.6,13.1,-5.5,55
-Censored 1 year after last creatinine,55,7.9,17.9,-10.0,55
-Censored 1 year after last creatinine,65,9.8,15.7,-5.8,55
-Censored 1 year after last creatinine,75,11.0,13.6,-2.6,55
-Fine-Gray model,45,6.9,11.8,-4.9,55
-Fine-Gray model,55,7.2,16.4,-9.3,55
-Fine-Gray model,65,9.3,14.4,-5.1,55
-Fine-Gray model,75,10.0,11.9,-1.8,55
+Main analysis,45,2.9,7.4,-4.5,41
+Main analysis,55,4.1,6.9,-2.8,41
+Main analysis,65,5.2,6.4,-1.2,41
+Main analysis,75,5.8,6.9,-1.1,41
+57% eGFR decline,45,1.1,2.9,-1.8,51
+57% eGFR decline,55,1.2,3.1,-1.9,51
+57% eGFR decline,65,2.2,2.5,-0.4,51
+57% eGFR decline,75,3.3,2.8,0.4,51
+Censored 1 year after last creatinine,45,3.4,8.2,-4.8,41
+Censored 1 year after last creatinine,55,4.7,7.5,-2.8,41
+Censored 1 year after last creatinine,65,5.7,7.0,-1.4,41
+Censored 1 year after last creatinine,75,6.4,7.6,-1.2,41
+Fine-Gray model,45,2.9,7.3,-4.4,41
+Fine-Gray model,55,4.1,6.9,-2.8,41
+Fine-Gray model,65,5.3,6.5,-1.3,41
+Fine-Gray model,75,5.8,6.8,-1.0,41

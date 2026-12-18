@@ -1,9 +1,9 @@
 outcome,age,HR women vs men (95% CI),p_interaction
-progression,45,0.58 (0.38 to 0.87),0.014
-progression,55,0.41 (0.32 to 0.54),0.014
-progression,65,0.62 (0.49 to 0.77),0.014
-progression,75,0.79 (0.60 to 1.05),0.014
-death,45,2.04 (0.65 to 6.37),0.36
-death,55,0.98 (0.67 to 1.43),0.36
-death,65,0.81 (0.64 to 1.02),0.36
-death,75,0.78 (0.61 to 1.01),0.36
+progression,45,0.38 (0.21 to 0.70),0.22
+progression,55,0.57 (0.39 to 0.84),0.22
+progression,65,0.78 (0.57 to 1.07),0.22
+progression,75,0.80 (0.54 to 1.17),0.22
+death,45,0.74 (0.33 to 1.67),0.6
+death,55,0.56 (0.39 to 0.80),0.6
+death,65,0.65 (0.53 to 0.81),0.6
+death,75,0.75 (0.60 to 0.95),0.6
