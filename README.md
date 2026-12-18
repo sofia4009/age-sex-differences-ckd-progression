@@ -14,14 +14,15 @@ progression, with death before progression treated as a competing event.
 
 Among adults with type 2 diabetes and confirmed CKD:
 
-1. How does the 3-year risk of kidney disease progression differ between women and men across the
-   age range?
+1. How does the risk of kidney disease progression differ between women and men across the age
+   range?
 2. At what ages is the absolute gap between women and men largest?
 3. How does accounting for death before progression change that picture?
 
-Iranian research on diabetes and kidney disease has mostly examined new-onset CKD. This project
-starts once CKD is established and uses the repeated creatinine and albuminuria results already in
-hospital records to follow what happens next, with age-specific rather than age-adjusted estimates.
+Most Iranian work on diabetes and kidney disease has looked at who develops CKD. I wanted to look at
+what happens after that: once CKD is confirmed, who gets worse, and how quickly. Hospital records
+already hold repeated creatinine and albuminuria results, which makes this possible, and I report
+estimates for each age rather than adjusting age away.
 
 ## Pipeline
 
@@ -46,8 +47,8 @@ example_output/        figures and tables from the simulated run shown below
 run_all.R              runs both scripts in order
 ```
 
-`data/` and `output/` are git-ignored, so patient-level data and results from the real extract
-never end up in the repository.
+`data/` and `output/` are in `.gitignore`, so patient data and results from the real extract can't
+end up on GitHub by accident.
 
 ## Input data
 
@@ -110,14 +111,19 @@ averaged. eGFR from creatinine with the race-free CKD-EPI 2021 equation
    year after the last creatinine; Fine–Gray model ([Fine and Gray 1999](https://doi.org/10.1080/01621459.1999.10474144))
    instead of cause-specific hazards.
 
-Absolute risks are computed by `cs_risk()` in `R/functions.R`, which is fast enough to run inside
-the bootstrap; `tests/check_cs_risk.R` checks it against `riskRegression::predictRisk()`.
+I wrote `cs_risk()` (in `R/functions.R`) for the absolute risks because the package versions were
+too slow to run 200 times inside the bootstrap. `tests/check_cs_risk.R` checks that it gives the same
+numbers as `riskRegression::predictRisk()`.
 
 ## Example output
 
 *Everything in this section comes from a simulated extract with the same layout as the hospital
-files. Hospital codes, cities, patients and all numbers are made up, and the age and sex pattern
-was built into the simulation. These are illustrations of the pipeline, not findings.*
+files. Hospital codes, cities, patients and all numbers are made up. The simulation was loosely tuned
+so that a few broad features fall within published ranges: eGFR declining by roughly 1–3 mL/min/1.73 m²
+a year and a little faster in men ([SURDIAGENE](https://pubmed.ncbi.nlm.nih.gov/24773061/)), men having
+higher risks of progression and of death ([CRIC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6317604/)),
+and mortality of about 3–4% a year. No particular age pattern in the sex difference was built in.
+These numbers illustrate the pipeline and should not be read as findings.*
 
 ### Figures
 
@@ -132,41 +138,41 @@ was built into the simulation. These are illustrations of the pipeline, not find
 
 | Step | Patients | Excluded |
 |---|---|---|
-| Patients in extract (any diabetes code) | 24,000 | |
-| Type 2 diabetes | 23,104 | 896 |
-| CKD confirmed at any time | 11,131 | 11,973 |
-| CKD first confirmed 1394-1397 (2015-2019) | 5,692 | 5,439 |
-| Diabetes coded on or before index | 5,670 | 22 |
-| Sex and date of birth recorded | 5,657 | 13 |
-| Aged 18+ at index | 5,653 | 4 |
-| No dialysis/transplant before index | 5,557 | 96 |
-| Baseline eGFR available | 5,547 | 10 |
-| Baseline eGFR >= 15 | 5,523 | 24 |
-| Alive and under follow-up after index | 5,523 | 0 |
+| Patients in extract (any diabetes code) | 24,000 |  |
+| Type 2 diabetes | 23,092 | 908 |
+| CKD confirmed at any time | 10,338 | 12,754 |
+| CKD first confirmed 1394-1397 (2015-2019) | 5,352 | 4,986 |
+| Diabetes coded on or before index | 5,334 | 18 |
+| Sex and date of birth recorded | 5,326 | 8 |
+| Aged 18+ at index | 5,323 | 3 |
+| No dialysis/transplant before index | 5,225 | 98 |
+| Baseline eGFR available | 5,214 | 11 |
+| Baseline eGFR >= 15 | 5,181 | 33 |
+| Alive and under follow-up after index | 5,181 | 0 |
 
 ### Baseline characteristics
 
 Median (IQR) or n (%). Full table: [`table1_baseline_by_sex.csv`](example_output/tables/table1_baseline_by_sex.csv).
 
-| | All | Women | Men |
+|   | All | Women | Men |
 |---|---|---|---|
-| N | 5523 | 2821 | 2702 |
-| Age, years | 62.2 (55.6-69.3) | 62.2 (55.3-69.4) | 62.4 (55.9-69.2) |
-| Baseline eGFR, mL/min/1.73m2 | 54.0 (44.9-63.0) | 54.2 (45.1-64.9) | 53.8 (44.5-60.8) |
-| eGFR category: G2 | 1170 (21.2) | 631 (22.4) | 539 (19.9) |
-| eGFR category: G3a | 2572 (46.6) | 1274 (45.2) | 1298 (48.0) |
-| eGFR category: G3b | 1089 (19.7) | 536 (19.0) | 553 (20.5) |
-| eGFR category: G4 | 311 (5.6) | 161 (5.7) | 150 (5.6) |
-| Albuminuria: A2 | 2432 (44.0) | 1287 (45.6) | 1145 (42.4) |
-| Albuminuria: A3 | 347 (6.3) | 184 (6.5) | 163 (6.0) |
-| Albuminuria: Not measured | 1325 (24.0) | 649 (23.0) | 676 (25.0) |
-| HbA1c, % | 8.0 (7.0-9.0) | 8.0 (7.0-9.0) | 8.1 (7.0-9.0) |
-| Hypertension | 3388 (61.3) | 1739 (61.6) | 1649 (61.0) |
-| Cardiovascular disease | 1446 (26.2) | 661 (23.4) | 785 (29.1) |
-| CKD first confirmed by eGFR (not albuminuria) | 3863 (69.9) | 1931 (68.5) | 1932 (71.5) |
-| Ever had an N18 (CKD) code | 2031 (36.8) | 953 (33.8) | 1078 (39.9) |
-| By 3 years: progression | 621 (11.2) | 238 (8.4) | 383 (14.2) |
-| By 3 years: death | 501 (9.1) | 241 (8.5) | 260 (9.6) |
+| N | 5181 | 2712 | 2469 |
+| Age, years | 62.1 (55.3-69.1) | 62.2 (55.5-69.2) | 62.1 (55.3-69.0) |
+| Baseline eGFR, mL/min/1.73m2 | 54.3 (45.1-65.5) | 54.6 (45.5-66.4) | 53.9 (44.7-63.9) |
+| eGFR category: G2 | 1126 (21.7) | 596 (22.0) | 530 (21.5) |
+| eGFR category: G3a | 2338 (45.1) | 1225 (45.2) | 1113 (45.1) |
+| eGFR category: G3b | 1055 (20.4) | 522 (19.2) | 533 (21.6) |
+| eGFR category: G4 | 233 (4.5) | 131 (4.8) | 102 (4.1) |
+| Albuminuria: A2 | 2377 (45.9) | 1257 (46.3) | 1120 (45.4) |
+| Albuminuria: A3 | 329 (6.4) | 183 (6.7) | 146 (5.9) |
+| Albuminuria: Not measured | 1186 (22.9) | 622 (22.9) | 564 (22.8) |
+| HbA1c, % | 8.0 (7.0-9.0) | 8.0 (7.0-9.0) | 8.1 (7.0-9.1) |
+| Hypertension | 3101 (59.9) | 1645 (60.7) | 1456 (59.0) |
+| Cardiovascular disease | 1272 (24.6) | 596 (22.0) | 676 (27.4) |
+| CKD first confirmed by eGFR (not albuminuria) | 3520 (67.9) | 1821 (67.1) | 1699 (68.8) |
+| Ever had an N18 (CKD) code | 1645 (31.8) | 832 (30.7) | 813 (32.9) |
+| By 3 years: progression | 296 (5.7) | 127 (4.7) | 169 (6.8) |
+| By 3 years: death | 587 (11.3) | 261 (9.6) | 326 (13.2) |
 
 ### 3-year risk of progression by age
 
@@ -175,28 +181,28 @@ shows the women − men difference when deaths are simply censored.
 
 | Age | Women | Men | Women − men | Women − men, deaths censored |
 |---|---|---|---|---|
-| 45 | 6.9 (5.0 to 8.6) | 11.9 (8.4 to 15.7) | -4.9 (-9.3 to -1.2) | -4.9 (-9.4 to -1.1) |
-| 55 | 7.2 (5.8 to 8.8) | 16.5 (14.0 to 18.7) | -9.3 (-11.8 to -6.4) | -9.6 (-12.2 to -6.6) |
-| 65 | 9.3 (7.9 to 11.0) | 14.3 (12.3 to 16.7) | -5.1 (-7.8 to -2.1) | -5.6 (-8.4 to -2.5) |
-| 75 | 10.0 (8.4 to 12.0) | 12.1 (10.1 to 14.5) | -2.0 (-5.0 to 0.5) | -2.7 (-6.0 to 0.1) |
+| 45 | 2.9 (1.0 to 4.4) | 7.4 (5.2 to 9.3) | -4.5 (-7.2 to -2.0) | -4.6 (-7.5 to -2.1) |
+| 55 | 4.1 (3.0 to 5.6) | 6.9 (5.5 to 8.6) | -2.8 (-4.9 to -1.1) | -3.1 (-5.3 to -1.3) |
+| 65 | 5.2 (4.1 to 6.5) | 6.4 (5.1 to 7.8) | -1.2 (-3.0 to 0.9) | -1.5 (-3.3 to 0.8) |
+| 75 | 5.8 (4.1 to 7.2) | 6.9 (5.2 to 8.3) | -1.1 (-3.5 to 0.7) | -1.6 (-4.6 to 0.6) |
 
-Age at which the gap is largest:
+Age at which the gap is largest (the wide bootstrap interval means the data do not pin down a peak):
 
 | Method | Age | Gap (percentage points) | Bootstrap interval for that age |
 |---|---|---|---|
-| Death as a competing event (Aalen–Johansen) | 55 | -9.3 | 50 to 63 |
-| Deaths censored (1 − Kaplan–Meier) | 56 | -9.6 | 51 to 83 |
+| Death as a competing event (Aalen–Johansen) | 41 | -5 | 41 to 82 |
+| Deaths censored (1 − Kaplan–Meier) | 41 | -5.1 | 41 to 82 |
 
 ### Hazard ratios, women vs men
 
-Cause-specific Cox models with a sex × age interaction (p = 0.014 for progression, 0.36 for death).
+Cause-specific Cox models with a sex × age interaction (p = 0.22 for progression, 0.6 for death).
 
 | Age | Progression HR (95% CI) | Death HR (95% CI) |
 |---|---|---|
-| 45 | 0.58 (0.38 to 0.87) | 2.04 (0.65 to 6.37) |
-| 55 | 0.41 (0.32 to 0.54) | 0.98 (0.67 to 1.43) |
-| 65 | 0.62 (0.49 to 0.77) | 0.81 (0.64 to 1.02) |
-| 75 | 0.79 (0.60 to 1.05) | 0.78 (0.61 to 1.01) |
+| 45 | 0.38 (0.21 to 0.70) | 0.74 (0.33 to 1.67) |
+| 55 | 0.57 (0.39 to 0.84) | 0.56 (0.39 to 0.80) |
+| 65 | 0.78 (0.57 to 1.07) | 0.65 (0.53 to 0.81) |
+| 75 | 0.80 (0.54 to 1.17) | 0.75 (0.60 to 0.95) |
 
 ### eGFR slopes
 
@@ -204,10 +210,10 @@ Annual change in eGFR, mL/min/1.73 m² per year (95% CI), from the mixed model.
 
 | Age | Women | Men |
 |---|---|---|
-| 45 | -2.95 (-3.30 to -2.61) | -4.37 (-4.76 to -3.98) |
-| 55 | -2.77 (-3.03 to -2.52) | -4.69 (-4.96 to -4.43) |
-| 65 | -2.75 (-2.99 to -2.52) | -4.43 (-4.67 to -4.20) |
-| 75 | -2.56 (-2.85 to -2.27) | -3.48 (-3.78 to -3.17) |
+| 45 | -1.60 (-1.96 to -1.25) | -2.98 (-3.36 to -2.59) |
+| 55 | -1.67 (-1.94 to -1.41) | -2.66 (-2.94 to -2.38) |
+| 65 | -1.47 (-1.71 to -1.24) | -2.36 (-2.61 to -2.11) |
+| 75 | -1.12 (-1.42 to -0.82) | -2.28 (-2.61 to -1.95) |
 
 ### Sensitivity analyses
 
@@ -215,10 +221,10 @@ Annual change in eGFR, mL/min/1.73 m² per year (95% CI), from the mixed model.
 
 | Analysis | Women | Men | Gap | Age of largest gap |
 |---|---|---|---|---|
-| Main analysis | 7.2 | 16.5 | -9.3 | 55 |
-| 57% eGFR decline | 2.7 | 7.1 | -4.4 | 53 |
-| Censored 1 year after last creatinine | 7.9 | 17.9 | -10.0 | 55 |
-| Fine–Gray model | 7.2 | 16.4 | -9.3 | 55 |
+| Main analysis | 4.1 | 6.9 | -2.8 | 41 |
+| 57% eGFR decline | 1.2 | 3.1 | -1.9 | 51 |
+| Censored 1 year after last creatinine | 4.7 | 7.5 | -2.8 | 41 |
+| Fine–Gray model | 4.1 | 6.9 | -2.8 | 41 |
 
 All tables are in [`example_output/tables/`](example_output/tables/).
 
